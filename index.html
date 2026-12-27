@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b4d">
-  <meta name="description" content="ماشین حساب محاسبه اقساط وام با نرخ سود ثابت و روش مانده بدهی">
-  <title>LIC | ماشین حساب اقساط وام</title>
+  <meta name="description" content="ماشین حساب مالی برای محاسبه اقساط وام و بهره مرکب">
+  <title>FIC | ماشین حساب هوشمند مالی</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
     :root{font-family:Vazirmatn,Tahoma,sans-serif;color:#172b4d;background:#f3f6fa;font-synthesis:none}
@@ -19,6 +19,16 @@
     .subtitle{margin:0;color:#6b7890;line-height:1.9}
     .panel{background:#fff;border:1px solid #e6ebf2;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 45px #233b5b0d}
     .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#edf2f8;border-radius:14px;margin-bottom:25px}
+    .tab{background:transparent;color:#60718b;padding:13px 10px;border-radius:10px;font-size:14px}
+    .tab.active{background:#2457a6;color:#fff;box-shadow:0 3px 10px #2457a633}
+    .tab-panel[hidden]{display:none}
+    .result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .result-grid .stat{min-width:0}
+    .credit{line-height:2.2}
+    .credit a{color:#2457a6;text-decoration:none;margin:0 5px}
+    .credit a:hover{text-decoration:underline}
+    .credit strong{color:#52627b}
     label{display:block;font-size:13px;font-weight:600;color:#52627b;margin-bottom:9px}
     .input-wrap{position:relative}
     input,select{width:100%;height:52px;border:1px solid #dce3ed;border-radius:12px;padding:0 14px;background:#fbfcfe;color:#172b4d;font:600 16px Vazirmatn,Tahoma,sans-serif;outline:none;transition:.2s}
@@ -49,11 +59,16 @@
 <body>
   <main class="wrap">
     <header>
-      <div class="brand"><span class="brand-mark">LIC</span><span>Loan Installment Calculator</span></div>
-      <h1>ماشین حساب اقساط وام</h1>
-      <p class="subtitle">محاسبه اقساط مساوی با امکان تعیین نوع نرخ سود و فاصله پرداخت‌ها</p>
+      <div class="brand"><span class="brand-mark">FIC</span><span>Financial Intelligence Calculator</span></div>
+      <h1>ماشین حساب هوشمند مالی</h1>
+      <p class="subtitle">محاسبه اقساط وام و بررسی رشد سرمایه با بهره مرکب</p>
     </header>
     <section class="panel" aria-label="محاسبه اقساط">
+      <div class="tabs" role="tablist" aria-label="نوع محاسبه">
+        <button class="tab active" id="loanTab" type="button" role="tab" aria-selected="true" aria-controls="loanPanel">محاسبه وام</button>
+        <button class="tab" id="compoundTab" type="button" role="tab" aria-selected="false" aria-controls="compoundPanel">محاسبه بهره مرکب</button>
+      </div>
+      <div id="loanPanel" class="tab-panel" role="tabpanel" aria-labelledby="loanTab">
       <div class="fields">
         <div>
           <label for="principal">مبلغ وام</label>
@@ -117,8 +132,80 @@
         <button class="reset" id="reset">بازنشانی مقادیر</button>
       </div>
       <p class="note">این محاسبه بر مبنای اقساط مساوی و کاهش مانده بدهی انجام می‌شود. کارمزد، بیمه، هزینه تشکیل پرونده، جریمه و قواعد گرد کردن مؤسسات مالی در محاسبه لحاظ نشده‌اند.</p>
+      </div>
+      <div id="compoundPanel" class="tab-panel" role="tabpanel" aria-labelledby="compoundTab" hidden>
+        <div class="fields">
+          <div>
+            <label for="cPrincipal">سرمایه اولیه</label>
+            <div class="input-wrap"><input id="cPrincipal" type="number" min="0" step="1000000" value="100000000" inputmode="decimal"><span class="unit">تومان</span></div>
+            <div class="hint">مبلغی که سرمایه‌گذاری می‌شود</div>
+          </div>
+          <div>
+            <label for="cRateType">نوع نرخ سود</label>
+            <select id="cRateType">
+              <option value="monthly" selected>ماهانه</option>
+              <option value="annual">سالانه</option>
+            </select>
+            <div class="hint">نرخ سود را ماهانه یا سالانه وارد کنید</div>
+          </div>
+          <div>
+            <label for="cRate">میزان نرخ سود</label>
+            <div class="input-wrap"><input id="cRate" type="number" min="0" max="1000" step="0.1" value="7" inputmode="decimal"><span class="unit">درصد</span></div>
+            <div class="hint" id="cRateHint">برای مثال، عدد ۷ معادل ۷٪ در ماه است</div>
+          </div>
+          <div>
+            <label for="cInterval">فاصله دوره‌های سود</label>
+            <select id="cInterval">
+              <option value="1" selected>هر ۱ ماه</option>
+              <option value="2">هر ۲ ماه</option>
+              <option value="3">هر ۳ ماه</option>
+              <option value="4">هر ۴ ماه</option>
+              <option value="5">هر ۵ ماه</option>
+              <option value="6">هر ۶ ماه</option>
+              <option value="7">هر ۷ ماه</option>
+              <option value="8">هر ۸ ماه</option>
+              <option value="9">هر ۹ ماه</option>
+              <option value="10">هر ۱۰ ماه</option>
+              <option value="11">هر ۱۱ ماه</option>
+              <option value="12">هر ۱۲ ماه</option>
+            </select>
+            <div class="hint">فاصله زمانی اضافه شدن سود به سرمایه</div>
+          </div>
+          <div>
+            <label for="cPeriods">تعداد دوره‌ها</label>
+            <div class="input-wrap"><input id="cPeriods" type="number" min="1" max="1200" step="1" value="18" inputmode="numeric"><span class="unit">دوره</span></div>
+            <div class="hint" id="cDurationHint">مدت سرمایه‌گذاری: ۱۸ ماه</div>
+          </div>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="result-label">ارزش نهایی سرمایه پس از محاسبه بهره مرکب</div>
+          <div class="amount" id="cFinal">—</div>
+          <div class="currency">تومان</div>
+          <div class="result-grid">
+            <div class="stat"><span>سود کسب‌شده</span><strong id="cProfit">—</strong></div>
+            <div class="stat"><span>ضریب رشد سرمایه</span><strong id="cGrowth">—</strong></div>
+          </div>
+        </div>
+        <div class="formula">
+          <h2>فرمول محاسبه بهره مرکب</h2>
+          <div class="equation">FV = PV × (1 + i)<sup>n</sup></div>
+          <p class="explain">PV سرمایه اولیه، i نرخ مؤثر هر دوره به‌صورت اعشاری و n تعداد دوره‌های سرمایه‌گذاری است. در بهره مرکب، سود هر دوره به سرمایه اضافه می‌شود و در دوره بعد نیز سود دریافت می‌کند.</p>
+          <p class="explain" id="cSubstitution"></p>
+        </div>
+        <div class="actions">
+          <button class="copy" id="cCopy">کپی نتایج</button>
+          <button class="reset" id="cReset">بازنشانی مقادیر</button>
+        </div>
+        <p class="note">این محاسبه فرض می‌کند نرخ سود در تمام دوره‌ها ثابت است و سود در پایان هر دوره به سرمایه اضافه و مجدداً سرمایه‌گذاری می‌شود. مالیات، کارمزد، برداشت یا واریزهای میان‌دوره‌ای و تغییرات نرخ سود لحاظ نشده‌اند.</p>
+      </div>
     </section>
-    <footer>LIC · Loan Installment Calculator</footer>
+    <footer class="credit">
+      <strong>طراحی و توسعه توسط دکتر حسین بوذرجمهری</strong><br>
+      <a href="https://www.linkedin.com/in/h-bouzarjomehri/" target="_blank" rel="noopener noreferrer">LinkedIn</a> |
+      <a href="https://scholar.google.com/citations?user=XLFjqo4AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a> |
+      <a href="https://www.instagram.com/H_Bouzarjomehri" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <br><span>FIC · Financial Intelligence Calculator</span>
+    </footer>
   </main>
   <script>
     const principalField = document.getElementById('principal');
@@ -184,6 +271,81 @@
       setTimeout(()=>btn.textContent='کپی نتایج',1800);
     });
     calculate();
+
+    // Tab navigation
+    const loanTab = document.getElementById('loanTab');
+    const compoundTab = document.getElementById('compoundTab');
+    const loanPanel = document.getElementById('loanPanel');
+    const compoundPanel = document.getElementById('compoundPanel');
+    function showTab(tab){
+      const isLoan = tab === 'loan';
+      loanPanel.hidden = !isLoan;
+      compoundPanel.hidden = isLoan;
+      loanTab.classList.toggle('active',isLoan);
+      compoundTab.classList.toggle('active',!isLoan);
+      loanTab.setAttribute('aria-selected',String(isLoan));
+      compoundTab.setAttribute('aria-selected',String(!isLoan));
+    }
+    loanTab.addEventListener('click',()=>showTab('loan'));
+    compoundTab.addEventListener('click',()=>showTab('compound'));
+
+    // Compound interest calculator
+    const cPrincipal = document.getElementById('cPrincipal');
+    const cRate = document.getElementById('cRate');
+    const cRateType = document.getElementById('cRateType');
+    const cInterval = document.getElementById('cInterval');
+    const cPeriods = document.getElementById('cPeriods');
+    const cFields = [cPrincipal,cRate,cRateType,cInterval,cPeriods];
+    function calculateCompound(){
+      const pv = Number(cPrincipal.value);
+      const enteredRate = Number(cRate.value);
+      const periods = Number(cPeriods.value);
+      const interval = Number(cInterval.value);
+      const annual = cRateType.value === 'annual';
+      const valid = Number.isFinite(pv)&&Number.isFinite(enteredRate)&&Number.isFinite(periods)&&pv>0&&enteredRate>=0&&periods>=1&&Number.isInteger(periods)&&interval>=1&&interval<=12;
+      if(!valid){
+        ['cFinal','cProfit','cGrowth'].forEach(id=>document.getElementById(id).textContent='—');
+        document.getElementById('cSubstitution').textContent='لطفاً مقادیر معتبر وارد کنید؛ سرمایه اولیه باید مثبت و تعداد دوره‌ها عدد صحیح بزرگ‌تر از صفر باشد.';
+        return null;
+      }
+      const monthlyRate = annual ? (enteredRate/100)/12 : enteredRate/100;
+      const periodRate = Math.pow(1+monthlyRate,interval)-1;
+      const finalValue = pv*Math.pow(1+periodRate,periods);
+      const profit = finalValue-pv;
+      const totalMonths = periods*interval;
+      const growth = finalValue/pv;
+      document.getElementById('cFinal').textContent=money(finalValue);
+      document.getElementById('cProfit').textContent=money(profit);
+      document.getElementById('cGrowth').textContent=compact(growth)+' برابر';
+      document.getElementById('cRateHint').textContent=annual
+        ? 'برای مثال، عدد ۲۴ معادل ۲۴٪ در سال است'
+        : 'برای مثال، عدد ۷ معادل ۷٪ در ماه است';
+      document.getElementById('cDurationHint').textContent='مدت سرمایه‌گذاری: '+fmt.format(totalMonths)+' ماه';
+      const rateLabel = annual ? 'سالانه' : 'ماهانه';
+      document.getElementById('cSubstitution').textContent=
+        'جای‌گذاری: PV = '+money(pv)+' تومان، نرخ سود '+rateLabel+' = '+compact(enteredRate)+'٪، نرخ مؤثر هر دوره = '+compact(periodRate*100)+'٪، تعداد دوره‌ها = '+fmt.format(periods)+'، مدت کل = '+fmt.format(totalMonths)+' ماه؛ ارزش نهایی = '+money(finalValue)+' تومان و سود کسب‌شده = '+money(profit)+' تومان.';
+      return {pv,enteredRate,annual,periods,interval,periodRate,finalValue,profit,totalMonths,growth};
+    }
+    cFields.forEach(el=>el.addEventListener('input',calculateCompound));
+    cFields.forEach(el=>el.addEventListener('change',calculateCompound));
+    document.getElementById('cReset').addEventListener('click',()=>{
+      cPrincipal.value=100000000;
+      cRateType.value='monthly';
+      cRate.value=7;
+      cInterval.value=1;
+      cPeriods.value=18;
+      calculateCompound();
+    });
+    document.getElementById('cCopy').addEventListener('click',async()=>{
+      const v=calculateCompound(); if(!v)return;
+      const rateLabel=v.annual?'سالانه':'ماهانه';
+      const s='سرمایه اولیه: '+money(v.pv)+' تومان\\nنرخ سود '+rateLabel+': '+compact(v.enteredRate)+'٪\\nفاصله دوره‌ها: هر '+v.interval+' ماه\\nتعداد دوره‌ها: '+v.periods+'\\nمدت سرمایه‌گذاری: '+v.totalMonths+' ماه\\nارزش نهایی سرمایه: '+money(v.finalValue)+' تومان\\nسود کسب‌شده: '+money(v.profit)+' تومان\\nضریب رشد: '+compact(v.growth)+' برابر';
+      const btn=document.getElementById('cCopy');
+      try{await navigator.clipboard.writeText(s);btn.textContent='کپی شد';}
+      catch(e){btn.textContent='کپی در این مرورگر پشتیبانی نمی‌شود';}
+      setTimeout(()=>btn.textContent='کپی نتایج',1800);
+    });
+    calculateCompound();
   </script>
 </body>
 </html>
