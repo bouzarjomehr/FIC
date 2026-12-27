@@ -21,8 +21,9 @@
     .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
     label{display:block;font-size:13px;font-weight:600;color:#52627b;margin-bottom:9px}
     .input-wrap{position:relative}
-    input{width:100%;height:52px;border:1px solid #dce3ed;border-radius:12px;padding:0 14px;background:#fbfcfe;color:#172b4d;font:600 16px Vazirmatn,Tahoma,sans-serif;outline:none;transition:.2s}
-    input:focus{border-color:#3974c6;box-shadow:0 0 0 3px #3974c61a}
+    input,select{width:100%;height:52px;border:1px solid #dce3ed;border-radius:12px;padding:0 14px;background:#fbfcfe;color:#172b4d;font:600 16px Vazirmatn,Tahoma,sans-serif;outline:none;transition:.2s}
+    input:focus,select:focus{border-color:#3974c6;box-shadow:0 0 0 3px #3974c61a}
+    select{cursor:pointer}
     .unit{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:12px;color:#8995a8;pointer-events:none}
     .hint{font-size:11px;color:#8a96a8;margin-top:7px}
     .result{margin-top:26px;border-radius:17px;padding:23px;background:linear-gradient(125deg,#172b4d,#244c82);color:white}
@@ -50,7 +51,7 @@
     <header>
       <div class="brand"><span class="brand-mark">LIC</span><span>Loan Installment Calculator</span></div>
       <h1>ماشین حساب اقساط وام</h1>
-      <p class="subtitle">محاسبه اقساط مساوی بر اساس نرخ سود ماهانه و مانده بدهی</p>
+      <p class="subtitle">محاسبه اقساط مساوی با امکان تعیین نوع نرخ سود و فاصله پرداخت‌ها</p>
     </header>
     <section class="panel" aria-label="محاسبه اقساط">
       <div class="fields">
@@ -60,18 +61,44 @@
           <div class="hint">مبلغ اولیه تسهیلات</div>
         </div>
         <div>
-          <label for="rate">نرخ سود ماهانه</label>
+          <label for="rateType">نوع نرخ سود</label>
+          <select id="rateType">
+            <option value="monthly" selected>ماهانه</option>
+            <option value="annual">سالانه</option>
+          </select>
+          <div class="hint">نرخ سود را ماهانه یا سالانه وارد کنید</div>
+        </div>
+        <div>
+          <label for="rate">میزان نرخ سود</label>
           <div class="input-wrap"><input id="rate" type="number" min="0" max="1000" step="0.1" value="7" inputmode="decimal"><span class="unit">درصد</span></div>
-          <div class="hint">برای مثال، عدد ۷ معادل ۷٪ است</div>
+          <div class="hint" id="rateHint">برای مثال، عدد ۷ معادل ۷٪ در ماه است</div>
+        </div>
+        <div>
+          <label for="interval">فاصله بین اقساط</label>
+          <select id="interval">
+            <option value="1" selected>هر ۱ ماه</option>
+            <option value="2">هر ۲ ماه</option>
+            <option value="3">هر ۳ ماه</option>
+            <option value="4">هر ۴ ماه</option>
+            <option value="5">هر ۵ ماه</option>
+            <option value="6">هر ۶ ماه</option>
+            <option value="7">هر ۷ ماه</option>
+            <option value="8">هر ۸ ماه</option>
+            <option value="9">هر ۹ ماه</option>
+            <option value="10">هر ۱۰ ماه</option>
+            <option value="11">هر ۱۱ ماه</option>
+            <option value="12">هر ۱۲ ماه</option>
+          </select>
+          <div class="hint">فاصله زمانی هر دو پرداخت متوالی</div>
         </div>
         <div>
           <label for="months">تعداد اقساط</label>
-          <div class="input-wrap"><input id="months" type="number" min="1" max="600" step="1" value="18" inputmode="numeric"><span class="unit">ماه</span></div>
-          <div class="hint">تعداد پرداخت‌های ماهانه</div>
+          <div class="input-wrap"><input id="months" type="number" min="1" max="600" step="1" value="18" inputmode="numeric"><span class="unit">قسط</span></div>
+          <div class="hint" id="durationHint">بازپرداخت در مجموع ۱۸ ماه</div>
         </div>
       </div>
       <div class="result" aria-live="polite">
-        <div class="result-label">مبلغ هر قسط ماهانه</div>
+        <div class="result-label" id="paymentLabel">مبلغ هر قسط، ماهانه</div>
         <div class="amount" id="payment">—</div>
         <div class="currency">تومان</div>
         <div class="stats">
@@ -82,7 +109,7 @@
       <div class="formula">
         <h2>فرمول محاسبه اقساط مساوی</h2>
         <div class="equation">A = P × [ r(1+r)<sup>n</sup> ] / [ (1+r)<sup>n</sup> − 1 ]</div>
-        <p class="explain">P مبلغ وام، r نرخ سود ماهانه به‌صورت اعشاری و n تعداد اقساط است. در صورت صفر بودن نرخ سود، مبلغ قسط از تقسیم اصل وام بر تعداد اقساط به دست می‌آید.</p>
+        <p class="explain">P مبلغ وام، i نرخ سود مؤثر هر دوره پرداخت به‌صورت اعشاری و n تعداد اقساط است. نرخ سود ماهانه یا سالانه ابتدا به نرخ ماهانه تبدیل و سپس متناسب با فاصله اقساط به نرخ مؤثر هر دوره تبدیل می‌شود. در صورت صفر بودن نرخ سود، مبلغ قسط از تقسیم اصل وام بر تعداد اقساط به دست می‌آید.</p>
         <p class="explain" id="substitution"></p>
       </div>
       <div class="actions">
@@ -94,32 +121,63 @@
     <footer>LIC · Loan Installment Calculator</footer>
   </main>
   <script>
-    const fields = ['principal','rate','months'].map(id => document.getElementById(id));
+    const principalField = document.getElementById('principal');
+    const rateField = document.getElementById('rate');
+    const rateTypeField = document.getElementById('rateType');
+    const intervalField = document.getElementById('interval');
+    const installmentsField = document.getElementById('months');
+    const fields = [principalField, rateField, rateTypeField, intervalField, installmentsField];
     const fmt = new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0});
     const money = value => fmt.format(Math.round(value));
-    const compact = value => new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value);
+    const compact = value => new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(value);
     function calculate(){
-      const [pRaw,rRaw,nRaw] = fields.map(el => Number(el.value));
-      const valid = Number.isFinite(pRaw)&&Number.isFinite(rRaw)&&Number.isFinite(nRaw)&&pRaw>0&&rRaw>=0&&nRaw>=1&&Number.isInteger(nRaw);
+      const pRaw = Number(principalField.value);
+      const enteredRate = Number(rateField.value);
+      const n = Number(installmentsField.value);
+      const interval = Number(intervalField.value);
+      const annual = rateTypeField.value === 'annual';
+      const valid = Number.isFinite(pRaw)&&Number.isFinite(enteredRate)&&Number.isFinite(n)&&pRaw>0&&enteredRate>=0&&n>=1&&Number.isInteger(n)&&interval>=1&&interval<=12;
       if(!valid){
         ['payment','total','interest'].forEach(id=>document.getElementById(id).textContent='—');
         document.getElementById('substitution').textContent='لطفاً مقادیر معتبر وارد کنید؛ مبلغ وام باید مثبت و تعداد اقساط عدد صحیح بزرگ‌تر از صفر باشد.';
         return null;
       }
-      const r=rRaw/100, n=nRaw;
-      const payment = r===0 ? pRaw/n : pRaw*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
-      const total=payment*n, interest=total-pRaw;
+
+      // نرخ سالانه به نرخ اسمی ماهانه تبدیل می‌شود؛ سپس سود مرکب دوره پرداخت محاسبه می‌شود.
+      const monthlyRate = annual ? (enteredRate/100)/12 : enteredRate/100;
+      const periodRate = Math.pow(1+monthlyRate,interval)-1;
+      const payment = periodRate===0 ? pRaw/n : pRaw*(periodRate*Math.pow(1+periodRate,n))/(Math.pow(1+periodRate,n)-1);
+      const total = payment*n;
+      const interest = total-pRaw;
+      const totalMonths = n*interval;
+
       document.getElementById('payment').textContent=money(payment);
       document.getElementById('total').textContent=money(total);
       document.getElementById('interest').textContent=money(interest);
-      document.getElementById('substitution').textContent='جای‌گذاری: P = '+money(pRaw)+' تومان، r = '+compact(rRaw)+'٪ = '+compact(r)+'، n = '+n+'؛ مبلغ قسط محاسبه‌شده: '+money(payment)+' تومان.';
-      return {pRaw,rRaw,n,payment,total,interest};
+      document.getElementById('paymentLabel').textContent='مبلغ هر قسط، هر '+fmt.format(interval)+' ماه';
+      document.getElementById('rateHint').textContent=annual
+        ? 'برای مثال، عدد ۲۴ معادل ۲۴٪ در سال است'
+        : 'برای مثال، عدد ۷ معادل ۷٪ در ماه است';
+      document.getElementById('durationHint').textContent='مدت بازپرداخت: '+fmt.format(totalMonths)+' ماه';
+      const rateLabel = annual ? 'سالانه' : 'ماهانه';
+      document.getElementById('substitution').textContent=
+        'جای‌گذاری: P = '+money(pRaw)+' تومان، نرخ سود '+rateLabel+' = '+compact(enteredRate)+'٪، نرخ مؤثر هر دوره = '+compact(periodRate*100)+'٪، فاصله اقساط = '+fmt.format(interval)+' ماه، n = '+fmt.format(n)+'؛ مبلغ هر قسط: '+money(payment)+' تومان.';
+      return {pRaw,enteredRate,annual,n,interval,monthlyRate,periodRate,payment,total,interest,totalMonths};
     }
     fields.forEach(el=>el.addEventListener('input',calculate));
-    document.getElementById('reset').addEventListener('click',()=>{fields[0].value=220000000;fields[1].value=7;fields[2].value=18;calculate();});
+    fields.forEach(el=>el.addEventListener('change',calculate));
+    document.getElementById('reset').addEventListener('click',()=>{
+      principalField.value=220000000;
+      rateTypeField.value='monthly';
+      rateField.value=7;
+      intervalField.value=1;
+      installmentsField.value=18;
+      calculate();
+    });
     document.getElementById('copy').addEventListener('click',async()=>{
       const v=calculate(); if(!v)return;
-      const s='مبلغ وام: '+money(v.pRaw)+' تومان\nنرخ سود ماهانه: '+compact(v.rRaw)+'٪\nتعداد اقساط: '+v.n+' ماه\nمبلغ هر قسط: '+money(v.payment)+' تومان\nمجموع بازپرداخت: '+money(v.total)+' تومان\nمجموع سود: '+money(v.interest)+' تومان';
+      const rateLabel=v.annual?'سالانه':'ماهانه';
+      const s='مبلغ وام: '+money(v.pRaw)+' تومان\\nنرخ سود '+rateLabel+': '+compact(v.enteredRate)+'٪\\nفاصله بین اقساط: هر '+v.interval+' ماه\\nتعداد اقساط: '+v.n+'\\nمدت بازپرداخت: '+v.totalMonths+' ماه\\nمبلغ هر قسط: '+money(v.payment)+' تومان\\nمجموع بازپرداخت: '+money(v.total)+' تومان\\nمجموع سود: '+money(v.interest)+' تومان';
       const btn=document.getElementById('copy');
       try{await navigator.clipboard.writeText(s);btn.textContent='کپی شد';}
       catch(e){btn.textContent='کپی در این مرورگر پشتیبانی نمی‌شود';}
