@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="ماشین حساب محاسبه اقساط وام با نرخ سود ثابت و روش مانده بدهی">
+  <title>LIC | ماشین حساب اقساط وام</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+    :root{font-family:Vazirmatn,Tahoma,sans-serif;color:#172b4d;background:#f3f6fa;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 5%,#e1eaf7 0,transparent 30%),#f3f6fa}
+    .wrap{width:min(920px,calc(100% - 32px));margin:54px auto}
+    header{margin-bottom:26px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;color:#2457a6}
+    .brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#2457a6;color:#fff;font-size:19px}
+    h1{font-size:clamp(24px,4vw,34px);margin:18px 0 7px}
+    .subtitle{margin:0;color:#6b7890;line-height:1.9}
+    .panel{background:#fff;border:1px solid #e6ebf2;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 45px #233b5b0d}
+    .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    label{display:block;font-size:13px;font-weight:600;color:#52627b;margin-bottom:9px}
+    .input-wrap{position:relative}
+    input{width:100%;height:52px;border:1px solid #dce3ed;border-radius:12px;padding:0 14px;background:#fbfcfe;color:#172b4d;font:600 16px Vazirmatn,Tahoma,sans-serif;outline:none;transition:.2s}
+    input:focus{border-color:#3974c6;box-shadow:0 0 0 3px #3974c61a}
+    .unit{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:12px;color:#8995a8;pointer-events:none}
+    .hint{font-size:11px;color:#8a96a8;margin-top:7px}
+    .result{margin-top:26px;border-radius:17px;padding:23px;background:linear-gradient(125deg,#172b4d,#244c82);color:white}
+    .result-label{font-size:13px;color:#c5d5ec}
+    .amount{font-size:clamp(30px,6vw,43px);font-weight:800;letter-spacing:-1px;margin:6px 0 2px;direction:ltr;text-align:right}
+    .currency{font-size:13px;color:#c5d5ec}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:13px}
+    .stat span{display:block;color:#c5d5ec;font-size:12px;margin-bottom:5px}
+    .stat strong{font-size:17px;direction:ltr;display:block;text-align:right}
+    .formula{margin-top:24px;padding:18px;border:1px solid #e7edf5;border-radius:14px;background:#fafbfd}
+    .formula h2{font-size:14px;margin:0 0 12px}
+    .equation{direction:ltr;text-align:center;font-family:Georgia,serif;font-size:19px;color:#244c82;padding:8px 0;overflow-wrap:anywhere}
+    .explain{font-size:12px;line-height:2;color:#69778d;margin:8px 0 0}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    button{border:0;border-radius:11px;padding:11px 18px;font:600 13px Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+    .copy{background:#2457a6;color:white}.reset{background:#edf1f7;color:#52627b}
+    .note{font-size:11px;color:#8995a8;line-height:1.9;margin-top:20px}
+    footer{text-align:center;color:#9aa5b5;font-size:11px;margin:20px 0}
+    @media(max-width:680px){.wrap{margin:28px auto}.fields{grid-template-columns:1fr;gap:14px}.stats{grid-template-columns:1fr}.panel{border-radius:17px}.amount{text-align:right}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><span class="brand-mark">LIC</span><span>Loan Installment Calculator</span></div>
+      <h1>ماشین حساب اقساط وام</h1>
+      <p class="subtitle">محاسبه اقساط مساوی بر اساس نرخ سود ماهانه و مانده بدهی</p>
+    </header>
+    <section class="panel" aria-label="محاسبه اقساط">
+      <div class="fields">
+        <div>
+          <label for="principal">مبلغ وام</label>
+          <div class="input-wrap"><input id="principal" type="number" min="0" step="1000000" value="220000000" inputmode="decimal"><span class="unit">تومان</span></div>
+          <div class="hint">مبلغ اولیه تسهیلات</div>
+        </div>
+        <div>
+          <label for="rate">نرخ سود ماهانه</label>
+          <div class="input-wrap"><input id="rate" type="number" min="0" max="1000" step="0.1" value="7" inputmode="decimal"><span class="unit">درصد</span></div>
+          <div class="hint">برای مثال، عدد ۷ معادل ۷٪ است</div>
+        </div>
+        <div>
+          <label for="months">تعداد اقساط</label>
+          <div class="input-wrap"><input id="months" type="number" min="1" max="600" step="1" value="18" inputmode="numeric"><span class="unit">ماه</span></div>
+          <div class="hint">تعداد پرداخت‌های ماهانه</div>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="result-label">مبلغ هر قسط ماهانه</div>
+        <div class="amount" id="payment">—</div>
+        <div class="currency">تومان</div>
+        <div class="stats">
+          <div class="stat"><span>مجموع بازپرداخت</span><strong id="total">—</strong></div>
+          <div class="stat"><span>مجموع سود</span><strong id="interest">—</strong></div>
+        </div>
+      </div>
+      <div class="formula">
+        <h2>فرمول محاسبه اقساط مساوی</h2>
+        <div class="equation">A = P × [ r(1+r)<sup>n</sup> ] / [ (1+r)<sup>n</sup> − 1 ]</div>
+        <p class="explain">P مبلغ وام، r نرخ سود ماهانه به‌صورت اعشاری و n تعداد اقساط است. در صورت صفر بودن نرخ سود، مبلغ قسط از تقسیم اصل وام بر تعداد اقساط به دست می‌آید.</p>
+        <p class="explain" id="substitution"></p>
+      </div>
+      <div class="actions">
+        <button class="copy" id="copy">کپی نتایج</button>
+        <button class="reset" id="reset">بازنشانی مقادیر</button>
+      </div>
+      <p class="note">این محاسبه بر مبنای اقساط مساوی و کاهش مانده بدهی انجام می‌شود. کارمزد، بیمه، هزینه تشکیل پرونده، جریمه و قواعد گرد کردن مؤسسات مالی در محاسبه لحاظ نشده‌اند.</p>
+    </section>
+    <footer>LIC · Loan Installment Calculator</footer>
+  </main>
+  <script>
+    const fields = ['principal','rate','months'].map(id => document.getElementById(id));
+    const fmt = new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0});
+    const money = value => fmt.format(Math.round(value));
+    const compact = value => new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value);
+    function calculate(){
+      const [pRaw,rRaw,nRaw] = fields.map(el => Number(el.value));
+      const valid = Number.isFinite(pRaw)&&Number.isFinite(rRaw)&&Number.isFinite(nRaw)&&pRaw>0&&rRaw>=0&&nRaw>=1&&Number.isInteger(nRaw);
+      if(!valid){
+        ['payment','total','interest'].forEach(id=>document.getElementById(id).textContent='—');
+        document.getElementById('substitution').textContent='لطفاً مقادیر معتبر وارد کنید؛ مبلغ وام باید مثبت و تعداد اقساط عدد صحیح بزرگ‌تر از صفر باشد.';
+        return null;
+      }
+      const r=rRaw/100, n=nRaw;
+      const payment = r===0 ? pRaw/n : pRaw*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+      const total=payment*n, interest=total-pRaw;
+      document.getElementById('payment').textContent=money(payment);
+      document.getElementById('total').textContent=money(total);
+      document.getElementById('interest').textContent=money(interest);
+      document.getElementById('substitution').textContent='جای‌گذاری: P = '+money(pRaw)+' تومان، r = '+compact(rRaw)+'٪ = '+compact(r)+'، n = '+n+'؛ مبلغ قسط محاسبه‌شده: '+money(payment)+' تومان.';
+      return {pRaw,rRaw,n,payment,total,interest};
+    }
+    fields.forEach(el=>el.addEventListener('input',calculate));
+    document.getElementById('reset').addEventListener('click',()=>{fields[0].value=220000000;fields[1].value=7;fields[2].value=18;calculate();});
+    document.getElementById('copy').addEventListener('click',async()=>{
+      const v=calculate(); if(!v)return;
+      const s='مبلغ وام: '+money(v.pRaw)+' تومان\nنرخ سود ماهانه: '+compact(v.rRaw)+'٪\nتعداد اقساط: '+v.n+' ماه\nمبلغ هر قسط: '+money(v.payment)+' تومان\nمجموع بازپرداخت: '+money(v.total)+' تومان\nمجموع سود: '+money(v.interest)+' تومان';
+      const btn=document.getElementById('copy');
+      try{await navigator.clipboard.writeText(s);btn.textContent='کپی شد';}
+      catch(e){btn.textContent='کپی در این مرورگر پشتیبانی نمی‌شود';}
+      setTimeout(()=>btn.textContent='کپی نتایج',1800);
+    });
+    calculate();
+  </script>
+</body>
+</html>
