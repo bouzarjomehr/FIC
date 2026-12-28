@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b4d">
+  <link rel="icon" type="image/svg+xml" href="./fic-logo.svg">
+  <link rel="apple-touch-icon" href="./fic-logo.svg">
   <meta name="description" content="ماشین حساب مالی برای محاسبه اقساط وام و بهره مرکب">
   <title>FIC | ماشین حساب هوشمند مالی</title>
   <style>
@@ -19,7 +21,7 @@
     .header-top .brand{order:0}
     .header-top h1{order:1}
     .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;color:#2457a6}
-    .brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#2457a6;color:#fff;font-size:19px}
+    .brand-logo{display:block;width:42px;height:42px;object-fit:contain;flex:0 0 42px}
     h1{font-size:clamp(24px,4vw,34px);margin:18px 0 7px}
     .subtitle{margin:0;color:#6b7890;line-height:1.9}
     .panel{background:#fff;border:1px solid #e6ebf2;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 45px #233b5b0d}
@@ -58,7 +60,7 @@
     .copy{background:#2457a6;color:white}.reset{background:#edf1f7;color:#52627b}
     .note{font-size:11px;color:#8995a8;line-height:1.9;margin-top:20px}
     footer{text-align:center;color:#9aa5b5;font-size:11px;margin:20px 0}
-    @media(max-width:680px){.wrap{margin:14px auto 28px}.header-top{align-items:flex-start;flex-direction:column;gap:12px}.header-top .brand{order:0}.header-top h1{order:1}.fields{grid-template-columns:1fr;gap:14px}.stats{grid-template-columns:1fr}.panel{border-radius:17px}.amount{text-align:right}}
+    @media(max-width:680px){.wrap{margin:14px auto 28px}.header-top{align-items:center;flex-direction:column;justify-content:center;gap:12px;text-align:center}.header-top .brand{order:0;justify-content:center}.header-top h1{order:1;text-align:center;width:100%}.subtitle{text-align:center}.fields{grid-template-columns:1fr;gap:14px}.stats{grid-template-columns:1fr}.panel{border-radius:17px}.amount{text-align:right}}
   </style>
 </head>
 <body>
@@ -66,7 +68,7 @@
     <header>
       <div class="header-top">
         <h1>ماشین حساب هوشمند مالی</h1>
-        <div class="brand" aria-label="Financial Intelligence Calculator"><span class="brand-mark">FIC</span><span>Financial Intelligence Calculator</span></div>
+        <div class="brand" aria-label="Financial Intelligence Calculator"><img class="brand-logo" src="./fic-logo.svg" alt="FIC logo"><span>Financial Intelligence Calculator</span></div>
       </div>
       <p class="subtitle">محاسبه اقساط وام و بررسی رشد سرمایه با بهره مرکب</p>
     </header>
