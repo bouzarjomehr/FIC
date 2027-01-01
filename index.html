@@ -26,6 +26,17 @@
     .subtitle{margin:0;color:#6b7890;line-height:1.9}
     .panel{background:#fff;border:1px solid #e6ebf2;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 45px #233b5b0d}
     .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .feature-intro{margin:0 0 20px;padding:13px 16px;border:1px solid #dce8f6;border-radius:12px;background:#f4f8fd;color:#536783;font-size:12px;line-height:2}
+    .field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;margin-bottom:8px}
+    .field-head label{margin:0}
+    .unknown-pick{display:inline-flex;align-items:center;gap:5px;color:#2457a6;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
+    .unknown-pick input{width:15px;height:15px;margin:0;accent-color:#2457a6;cursor:pointer}
+    .result-input{width:100%;height:auto;min-height:48px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font:800 clamp(28px,6vw,42px) Vazirmatn,Tahoma,sans-serif;direction:ltr;text-align:right;letter-spacing:-1px;box-shadow:none}
+    .result-input:focus{border:0;box-shadow:none;outline:1px dashed #ffffff88;outline-offset:4px}
+    .result-input:disabled{opacity:1;color:#fff;-webkit-text-fill-color:#fff}
+    .solve-status{font-size:11px;color:#d4e2f5;margin-top:8px;line-height:1.8}
+    .field-hint-error{color:#b54747}
+
     .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#edf2f8;border-radius:14px;margin-bottom:25px}
     .tab{background:transparent;color:#60718b;padding:13px 10px;border-radius:10px;font-size:14px}
     .tab.active{background:#2457a6;color:#fff;box-shadow:0 3px 10px #2457a633}
@@ -73,6 +84,7 @@
       <p class="subtitle">محاسبه اقساط وام و بررسی رشد سرمایه با بهره مرکب</p>
     </header>
     <section class="panel" aria-label="محاسبه اقساط">
+      <p class="feature-intro">با علامت‌زدن گزینه «محاسبه این مورد»، همان مقدار به‌عنوان مجهول محاسبه می‌شود. مقدار سایر فیلدها ثابت در نظر گرفته می‌شود. در هر بخش فقط یک مجهول را می‌توان انتخاب کرد.</p>
       <div class="tabs" role="tablist" aria-label="نوع محاسبه">
         <button class="tab active" id="loanTab" type="button" role="tab" aria-selected="true" aria-controls="loanPanel">محاسبه وام</button>
         <button class="tab" id="compoundTab" type="button" role="tab" aria-selected="false" aria-controls="compoundPanel">محاسبه بهره مرکب</button>
@@ -80,50 +92,34 @@
       <div id="loanPanel" class="tab-panel" role="tabpanel" aria-labelledby="loanTab">
       <div class="fields">
         <div>
-          <label for="principal">مبلغ وام</label>
-          <div class="input-wrap"><input id="principal" type="text" inputmode="numeric" value="220,000,000" inputmode="decimal"><span class="unit">تومان</span></div>
-          <div class="hint">مبلغ اولیه تسهیلات</div>
+          <div class="field-head"><label for="principal">مبلغ وام، تومان</label><label class="unknown-pick"><input type="checkbox" data-unknown="loan" data-key="principal"> محاسبه شود</label></div>
+          <div class="input-wrap"><input id="principal" class="money-field" type="text" inputmode="decimal" value="220,000,000"></div>
+          <div class="hint">اصل تسهیلات</div>
         </div>
         <div>
-          <label for="rateType">نوع نرخ سود</label>
-          <select id="rateType">
-            <option value="monthly" selected>ماهانه</option>
-            <option value="annual">سالانه</option>
-          </select>
-          <div class="hint">نرخ سود را ماهانه یا سالانه وارد کنید</div>
+          <div class="field-head"><label for="rateType">نوع نرخ سود</label></div>
+          <select id="rateType"><option value="monthly" selected>ماهانه</option><option value="annual">سالانه</option></select>
+          <div class="hint">مبنای ورود نرخ سود</div>
         </div>
         <div>
-          <label for="rate">میزان نرخ سود</label>
-          <div class="input-wrap"><input id="rate" type="number" min="0" max="1000" step="0.1" value="7" inputmode="decimal"><span class="unit">درصد</span></div>
-          <div class="hint" id="rateHint">برای مثال، عدد ۷ معادل ۷٪ در ماه است</div>
+          <div class="field-head"><label for="rate">نرخ سود، درصد</label><label class="unknown-pick"><input type="checkbox" data-unknown="loan" data-key="rate"> محاسبه شود</label></div>
+          <div class="input-wrap"><input id="rate" type="number" min="0" max="1000" step="0.01" value="7"></div>
+          <div class="hint" id="rateHint">نرخ سود ماهانه</div>
         </div>
         <div>
-          <label for="interval">فاصله بین اقساط</label>
-          <select id="interval">
-            <option value="1" selected>هر ۱ ماه</option>
-            <option value="2">هر ۲ ماه</option>
-            <option value="3">هر ۳ ماه</option>
-            <option value="4">هر ۴ ماه</option>
-            <option value="5">هر ۵ ماه</option>
-            <option value="6">هر ۶ ماه</option>
-            <option value="7">هر ۷ ماه</option>
-            <option value="8">هر ۸ ماه</option>
-            <option value="9">هر ۹ ماه</option>
-            <option value="10">هر ۱۰ ماه</option>
-            <option value="11">هر ۱۱ ماه</option>
-            <option value="12">هر ۱۲ ماه</option>
-          </select>
-          <div class="hint">فاصله زمانی هر دو پرداخت متوالی</div>
+          <div class="field-head"><label for="interval">فاصله اقساط</label><label class="unknown-pick"><input type="checkbox" data-unknown="loan" data-key="interval"> محاسبه شود</label></div>
+          <select id="interval"><option value="1" selected>هر 1 ماه</option><option value="2" >هر 2 ماه</option><option value="3" >هر 3 ماه</option><option value="4" >هر 4 ماه</option><option value="5" >هر 5 ماه</option><option value="6" >هر 6 ماه</option><option value="7" >هر 7 ماه</option><option value="8" >هر 8 ماه</option><option value="9" >هر 9 ماه</option><option value="10" >هر 10 ماه</option><option value="11" >هر 11 ماه</option><option value="12" >هر 12 ماه</option></select>
+          <div class="hint">از ۱ تا ۱۲ ماه</div>
         </div>
         <div>
-          <label for="months">تعداد اقساط</label>
-          <div class="input-wrap"><input id="months" type="number" min="1" max="600" step="1" value="18" inputmode="numeric"><span class="unit">قسط</span></div>
-          <div class="hint" id="durationHint">بازپرداخت در مجموع ۱۸ ماه</div>
+          <div class="field-head"><label for="months">تعداد اقساط</label><label class="unknown-pick"><input type="checkbox" data-unknown="loan" data-key="n"> محاسبه شود</label></div>
+          <div class="input-wrap"><input id="months" type="number" min="1" max="600" step="1" value="18"></div>
+          <div class="hint" id="durationHint">تعداد پرداخت‌ها</div>
         </div>
       </div>
       <div class="result" aria-live="polite">
-        <div class="result-label" id="paymentLabel">مبلغ هر قسط، ماهانه</div>
-        <div class="amount" id="payment">—</div>
+        <div class="result-label" id="paymentLabel">مبلغ هر قسط، ماهانه</div><label class="unknown-pick" style="color:#e0ebfa;margin-top:8px"><input type="checkbox" data-unknown="loan" data-key="payment" checked> محاسبه مبلغ هر قسط</label>
+        <input class="result-input money-field" id="payment" type="text" inputmode="decimal" value="" aria-label="مبلغ هر قسط">
         <div class="currency">تومان</div>
         <div class="stats">
           <div class="stat"><span>مجموع بازپرداخت</span><strong id="total">—</strong></div>
@@ -136,6 +132,7 @@
         <p class="explain">P مبلغ وام، i نرخ سود مؤثر هر دوره پرداخت به‌صورت اعشاری و n تعداد اقساط است. نرخ سود ماهانه یا سالانه ابتدا به نرخ ماهانه تبدیل و سپس متناسب با فاصله اقساط به نرخ مؤثر هر دوره تبدیل می‌شود. در صورت صفر بودن نرخ سود، مبلغ قسط از تقسیم اصل وام بر تعداد اقساط به دست می‌آید.</p>
         <p class="explain" id="substitution"></p>
       </div>
+      <p id="loanStatus" class="solve-status" aria-live="polite"></p>
       <div class="actions">
         <button class="copy" id="copy">کپی نتایج</button>
         <button class="reset" id="reset">بازنشانی مقادیر</button>
@@ -145,50 +142,34 @@
       <div id="compoundPanel" class="tab-panel" role="tabpanel" aria-labelledby="compoundTab" hidden>
         <div class="fields">
           <div>
-            <label for="cPrincipal">سرمایه اولیه</label>
-            <div class="input-wrap"><input id="cPrincipal" type="text" inputmode="numeric" value="100,000,000" inputmode="decimal"><span class="unit">تومان</span></div>
-            <div class="hint">مبلغی که سرمایه‌گذاری می‌شود</div>
+            <div class="field-head"><label for="cPrincipal">سرمایه اولیه، تومان</label><label class="unknown-pick"><input type="checkbox" data-unknown="compound" data-key="principal"> محاسبه شود</label></div>
+            <div class="input-wrap"><input id="cPrincipal" class="money-field" type="text" inputmode="decimal" value="100,000,000"></div>
+            <div class="hint">سرمایه آغازین</div>
           </div>
           <div>
-            <label for="cRateType">نوع نرخ سود</label>
-            <select id="cRateType">
-              <option value="monthly" selected>ماهانه</option>
-              <option value="annual">سالانه</option>
-            </select>
-            <div class="hint">نرخ سود را ماهانه یا سالانه وارد کنید</div>
+            <div class="field-head"><label for="cRateType">نوع نرخ سود</label></div>
+            <select id="cRateType"><option value="monthly" selected>ماهانه</option><option value="annual">سالانه</option></select>
+            <div class="hint">مبنای ورود نرخ سود</div>
           </div>
           <div>
-            <label for="cRate">میزان نرخ سود</label>
-            <div class="input-wrap"><input id="cRate" type="number" min="0" max="1000" step="0.1" value="7" inputmode="decimal"><span class="unit">درصد</span></div>
-            <div class="hint" id="cRateHint">برای مثال، عدد ۷ معادل ۷٪ در ماه است</div>
+            <div class="field-head"><label for="cRate">نرخ سود، درصد</label><label class="unknown-pick"><input type="checkbox" data-unknown="compound" data-key="rate"> محاسبه شود</label></div>
+            <div class="input-wrap"><input id="cRate" type="number" min="0" max="1000" step="0.01" value="7"></div>
+            <div class="hint" id="cRateHint">نرخ سود ماهانه</div>
           </div>
           <div>
-            <label for="cInterval">فاصله دوره‌های سود</label>
-            <select id="cInterval">
-              <option value="1" selected>هر ۱ ماه</option>
-              <option value="2">هر ۲ ماه</option>
-              <option value="3">هر ۳ ماه</option>
-              <option value="4">هر ۴ ماه</option>
-              <option value="5">هر ۵ ماه</option>
-              <option value="6">هر ۶ ماه</option>
-              <option value="7">هر ۷ ماه</option>
-              <option value="8">هر ۸ ماه</option>
-              <option value="9">هر ۹ ماه</option>
-              <option value="10">هر ۱۰ ماه</option>
-              <option value="11">هر ۱۱ ماه</option>
-              <option value="12">هر ۱۲ ماه</option>
-            </select>
-            <div class="hint">فاصله زمانی اضافه شدن سود به سرمایه</div>
+            <div class="field-head"><label for="cInterval">فاصله دوره‌ها</label><label class="unknown-pick"><input type="checkbox" data-unknown="compound" data-key="interval"> محاسبه شود</label></div>
+            <select id="cInterval"><option value="1" selected>هر 1 ماه</option><option value="2" >هر 2 ماه</option><option value="3" >هر 3 ماه</option><option value="4" >هر 4 ماه</option><option value="5" >هر 5 ماه</option><option value="6" >هر 6 ماه</option><option value="7" >هر 7 ماه</option><option value="8" >هر 8 ماه</option><option value="9" >هر 9 ماه</option><option value="10" >هر 10 ماه</option><option value="11" >هر 11 ماه</option><option value="12" >هر 12 ماه</option></select>
+            <div class="hint">از ۱ تا ۱۲ ماه</div>
           </div>
           <div>
-            <label for="cPeriods">تعداد دوره‌ها</label>
-            <div class="input-wrap"><input id="cPeriods" type="number" min="1" max="1200" step="1" value="18" inputmode="numeric"><span class="unit">دوره</span></div>
-            <div class="hint" id="cDurationHint">مدت سرمایه‌گذاری: ۱۸ ماه</div>
+            <div class="field-head"><label for="cPeriods">تعداد دوره‌ها</label><label class="unknown-pick"><input type="checkbox" data-unknown="compound" data-key="periods"> محاسبه شود</label></div>
+            <div class="input-wrap"><input id="cPeriods" type="number" min="1" max="1200" step="1" value="18"></div>
+            <div class="hint" id="cDurationHint">تعداد دفعات محاسبه سود</div>
           </div>
         </div>
         <div class="result" aria-live="polite">
-          <div class="result-label">ارزش نهایی سرمایه پس از محاسبه بهره مرکب</div>
-          <div class="amount" id="cFinal">—</div>
+          <div class="result-label">ارزش نهایی سرمایه پس از محاسبه بهره مرکب</div><label class="unknown-pick" style="color:#e0ebfa;margin-top:8px"><input type="checkbox" data-unknown="compound" data-key="final" checked> محاسبه ارزش نهایی سرمایه</label>
+          <input class="result-input money-field" id="cFinal" type="text" inputmode="decimal" value="" aria-label="ارزش نهایی سرمایه">
           <div class="currency">تومان</div>
           <div class="result-grid">
             <div class="stat"><span>سود کسب‌شده</span><strong id="cProfit">—</strong></div>
@@ -201,6 +182,7 @@
           <p class="explain">PV سرمایه اولیه، i نرخ مؤثر هر دوره به‌صورت اعشاری و n تعداد دوره‌های سرمایه‌گذاری است. در بهره مرکب، سود هر دوره به سرمایه اضافه می‌شود و در دوره بعد نیز سود دریافت می‌کند.</p>
           <p class="explain" id="cSubstitution"></p>
         </div>
+        <p id="compoundStatus" class="solve-status" aria-live="polite"></p>
         <div class="actions">
           <button class="copy" id="cCopy">کپی نتایج</button>
           <button class="reset" id="cReset">بازنشانی مقادیر</button>
@@ -217,153 +199,163 @@
     </footer>
   </main>
   <script>
-    const principalField = document.getElementById('principal');
-    const rateField = document.getElementById('rate');
-    const rateTypeField = document.getElementById('rateType');
-    const intervalField = document.getElementById('interval');
-    const installmentsField = document.getElementById('months');
-    const fields = [principalField, rateField, rateTypeField, intervalField, installmentsField];
+    const $ = id => document.getElementById(id);
     const fmt = new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0});
-    const money = value => fmt.format(Math.round(value));
-    const compact = value => new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(value);
-    const formatInputAmount = field => {
-      const digits = field.value.replace(/,/g,'').replace(/[^0-9]/g,'');
-      field.value = digits ? new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(digits)) : '';
+    const money = v => fmt.format(Math.round(v));
+    const compact = v => new Intl.NumberFormat('en-US',{maximumFractionDigits:5}).format(v);
+    const parseMoney = field => Number(field.value.replace(/,/g,'').replace(/[^0-9.]/g,''));
+    const formatMoneyField = field => {
+      const raw=field.value.replace(/,/g,'').replace(/[^0-9]/g,'');
+      field.value=raw?new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(raw)):'';
     };
-    [principalField, document.getElementById('cPrincipal')].forEach(field => {
-      field.addEventListener('focus',()=>{field.value=field.value.replace(/,/g,'');});
-      field.addEventListener('blur',()=>{formatInputAmount(field);});
-      formatInputAmount(field);
+    document.querySelectorAll('.money-field').forEach(field=>{
+      field.addEventListener('focus',()=>{if(!field.disabled)field.value=field.value.replace(/,/g,'');});
+      field.addEventListener('blur',()=>{if(!field.disabled)formatMoneyField(field);});
     });
-    function calculate(){
-      const pRaw = Number(principalField.value.replace(/,/g,''));
-      const enteredRate = Number(rateField.value);
-      const n = Number(installmentsField.value);
-      const interval = Number(intervalField.value);
-      const annual = rateTypeField.value === 'annual';
-      const valid = Number.isFinite(pRaw)&&Number.isFinite(enteredRate)&&Number.isFinite(n)&&pRaw>0&&enteredRate>=0&&n>=1&&Number.isInteger(n)&&interval>=1&&interval<=12;
-      if(!valid){
-        ['payment','total','interest'].forEach(id=>document.getElementById(id).textContent='—');
-        document.getElementById('substitution').textContent='لطفاً مقادیر معتبر وارد کنید؛ مبلغ وام باید مثبت و تعداد اقساط عدد صحیح بزرگ‌تر از صفر باشد.';
-        return null;
-      }
-
-      // نرخ سالانه به نرخ اسمی ماهانه تبدیل می‌شود؛ سپس سود مرکب دوره پرداخت محاسبه می‌شود.
-      const monthlyRate = annual ? (enteredRate/100)/12 : enteredRate/100;
-      const periodRate = Math.pow(1+monthlyRate,interval)-1;
-      const payment = periodRate===0 ? pRaw/n : pRaw*(periodRate*Math.pow(1+periodRate,n))/(Math.pow(1+periodRate,n)-1);
-      const total = payment*n;
-      const interest = total-pRaw;
-      const totalMonths = n*interval;
-
-      document.getElementById('payment').textContent=money(payment);
-      document.getElementById('total').textContent=money(total);
-      document.getElementById('interest').textContent=money(interest);
-      document.getElementById('paymentLabel').textContent='مبلغ هر قسط، هر '+fmt.format(interval)+' ماه';
-      document.getElementById('rateHint').textContent=annual
-        ? 'برای مثال، عدد ۲۴ معادل ۲۴٪ در سال است'
-        : 'برای مثال، عدد ۷ معادل ۷٪ در ماه است';
-      document.getElementById('durationHint').textContent='مدت بازپرداخت: '+fmt.format(totalMonths)+' ماه';
-      const rateLabel = annual ? 'سالانه' : 'ماهانه';
-      document.getElementById('substitution').textContent=
-        'جای‌گذاری: P = '+money(pRaw)+' تومان، نرخ سود '+rateLabel+' = '+compact(enteredRate)+'٪، نرخ مؤثر هر دوره = '+compact(periodRate*100)+'٪، فاصله اقساط = '+fmt.format(interval)+' ماه، n = '+fmt.format(n)+'؛ مبلغ هر قسط: '+money(payment)+' تومان.';
-      return {pRaw,enteredRate,annual,n,interval,monthlyRate,periodRate,payment,total,interest,totalMonths};
+    function setUnknown(group,key){
+      document.querySelectorAll('[data-unknown="'+group+'"]').forEach(cb=>{cb.checked=cb.dataset.key===key;});
     }
-    fields.forEach(el=>el.addEventListener('input',calculate));
-    fields.forEach(el=>el.addEventListener('change',calculate));
-    document.getElementById('reset').addEventListener('click',()=>{
-      principalField.value='220,000,000';
-      rateTypeField.value='monthly';
-      rateField.value=7;
-      intervalField.value=1;
-      installmentsField.value=18;
-      calculate();
-    });
-    document.getElementById('copy').addEventListener('click',async()=>{
-      const v=calculate(); if(!v)return;
-      const rateLabel=v.annual?'سالانه':'ماهانه';
-      const s='مبلغ وام: '+money(v.pRaw)+' تومان\\nنرخ سود '+rateLabel+': '+compact(v.enteredRate)+'٪\\nفاصله بین اقساط: هر '+v.interval+' ماه\\nتعداد اقساط: '+v.n+'\\nمدت بازپرداخت: '+v.totalMonths+' ماه\\nمبلغ هر قسط: '+money(v.payment)+' تومان\\nمجموع بازپرداخت: '+money(v.total)+' تومان\\nمجموع سود: '+money(v.interest)+' تومان';
-      const btn=document.getElementById('copy');
-      try{await navigator.clipboard.writeText(s);btn.textContent='کپی شد';}
-      catch(e){btn.textContent='کپی در این مرورگر پشتیبانی نمی‌شود';}
-      setTimeout(()=>btn.textContent='کپی نتایج',1800);
-    });
-    calculate();
-
-    // Tab navigation
-    const loanTab = document.getElementById('loanTab');
-    const compoundTab = document.getElementById('compoundTab');
-    const loanPanel = document.getElementById('loanPanel');
-    const compoundPanel = document.getElementById('compoundPanel');
+    function getUnknown(group){return document.querySelector('[data-unknown="'+group+'"]:checked')?.dataset.key;}
+    document.querySelectorAll('[data-unknown]').forEach(cb=>cb.addEventListener('change',()=>{
+      if(cb.checked)setUnknown(cb.dataset.unknown,cb.dataset.key);
+      else cb.checked=true;
+      if(cb.dataset.unknown==='loan')calculateLoan();else calculateCompound();
+    }));
+    const loanTab=$('loanTab'),compoundTab=$('compoundTab'),loanPanel=$('loanPanel'),compoundPanel=$('compoundPanel');
     function showTab(tab){
-      const isLoan = tab === 'loan';
-      loanPanel.hidden = !isLoan;
-      compoundPanel.hidden = isLoan;
-      loanTab.classList.toggle('active',isLoan);
-      compoundTab.classList.toggle('active',!isLoan);
-      loanTab.setAttribute('aria-selected',String(isLoan));
-      compoundTab.setAttribute('aria-selected',String(!isLoan));
+      const isLoan=tab==='loan';loanPanel.hidden=!isLoan;compoundPanel.hidden=isLoan;
+      loanTab.classList.toggle('active',isLoan);compoundTab.classList.toggle('active',!isLoan);
+      loanTab.setAttribute('aria-selected',String(isLoan));compoundTab.setAttribute('aria-selected',String(!isLoan));
     }
-    loanTab.addEventListener('click',()=>showTab('loan'));
-    compoundTab.addEventListener('click',()=>showTab('compound'));
-
-    // Compound interest calculator
-    const cPrincipal = document.getElementById('cPrincipal');
-    const cRate = document.getElementById('cRate');
-    const cRateType = document.getElementById('cRateType');
-    const cInterval = document.getElementById('cInterval');
-    const cPeriods = document.getElementById('cPeriods');
-    const cFields = [cPrincipal,cRate,cRateType,cInterval,cPeriods];
-    function calculateCompound(){
-      const pv = Number(cPrincipal.value.replace(/,/g,''));
-      const enteredRate = Number(cRate.value);
-      const periods = Number(cPeriods.value);
-      const interval = Number(cInterval.value);
-      const annual = cRateType.value === 'annual';
-      const valid = Number.isFinite(pv)&&Number.isFinite(enteredRate)&&Number.isFinite(periods)&&pv>0&&enteredRate>=0&&periods>=1&&Number.isInteger(periods)&&interval>=1&&interval<=12;
-      if(!valid){
-        ['cFinal','cProfit','cGrowth'].forEach(id=>document.getElementById(id).textContent='—');
-        document.getElementById('cSubstitution').textContent='لطفاً مقادیر معتبر وارد کنید؛ سرمایه اولیه باید مثبت و تعداد دوره‌ها عدد صحیح بزرگ‌تر از صفر باشد.';
-        return null;
+    loanTab.addEventListener('click',()=>showTab('loan'));compoundTab.addEventListener('click',()=>showTab('compound'));
+    function periodRate(rateValue,rateType,months){
+      const rm=(rateType==='annual'?rateValue/12:rateValue)/100;
+      return Math.pow(1+rm,months)-1;
+    }
+    function paymentFor(p,r,n){return r===0?p/n:p*r/(1-Math.pow(1+r,-n));}
+    function bisect(fn,target,lo,hi){
+      let flo=fn(lo)-target,fhi=fn(hi)-target;
+      if(!Number.isFinite(flo)||!Number.isFinite(fhi)||flo*fhi>0)return null;
+      for(let i=0;i<180;i++){const mid=(lo+hi)/2,fm=fn(mid)-target;if(Math.abs(fm)<Math.max(1e-8,target*1e-11))return mid;if(flo*fm<=0){hi=mid;fhi=fm;}else{lo=mid;flo=fm;}}
+      return (lo+hi)/2;
+    }
+    function loanValues(){
+      return {p:parseMoney($('principal')),rate:Number($('rate').value),type:$('rateType').value,k:Number($('interval').value),n:Number($('months').value),pay:parseMoney($('payment'))};
+    }
+    function calculateLoan(){
+      const u=getUnknown('loan'),v=loanValues(),status=$('loanStatus');
+      const set=(id,val)=>$(id).value=val==null||!Number.isFinite(val)?'':money(val);
+      const fail=msg=>{status.textContent=msg;status.classList.add('field-hint-error');};
+      status.classList.remove('field-hint-error');
+      let {p,rate,type,k,n,pay}=v, solved,actualPayment;
+      const positive=(x)=>Number.isFinite(x)&&x>0;
+      if(u!=='principal'&&!positive(p))return fail('مبلغ وام باید بزرگ‌تر از صفر باشد.');
+      if(u!=='rate'&&(!Number.isFinite(rate)||rate<0))return fail('نرخ سود باید صفر یا بیشتر باشد.');
+      if(u!=='interval'&&(!Number.isInteger(k)||k<1||k>12))return fail('فاصله اقساط باید بین ۱ تا ۱۲ ماه باشد.');
+      if(u!=='n'&&(!Number.isInteger(n)||n<1||n>600))return fail('تعداد اقساط باید عدد صحیح بین ۱ تا ۶۰۰ باشد.');
+      if(u!=='payment'&&!positive(pay))return fail('مبلغ هر قسط باید بزرگ‌تر از صفر باشد.');
+      const rFor=(rv,kv=k)=>periodRate(rv,type,kv);
+      if(u==='payment'){const r=rFor(rate);solved=paymentFor(p,r,n);actualPayment=solved;set('payment',solved);}
+      if(u==='principal'){const r=rFor(rate);const factor=r===0?1/n:r/(1-Math.pow(1+r,-n));solved=pay/factor;p=solved;set('principal',solved);actualPayment=pay;}
+      if(u==='rate'){
+        const f=rv=>paymentFor(p,rFor(rv),n);
+        solved=bisect(f,pay,0,1000);
+        if(solved===null)return fail('با این مبلغ قسط، مبلغ وام، تعداد اقساط و فاصله پرداخت‌ها، نرخ سود معتبری در بازه صفر تا ۱۰۰۰ درصد پیدا نشد.');
+        rate=solved;set('rate',solved);actualPayment=pay;
       }
-      const monthlyRate = annual ? (enteredRate/100)/12 : enteredRate/100;
-      const periodRate = Math.pow(1+monthlyRate,interval)-1;
-      const finalValue = pv*Math.pow(1+periodRate,periods);
-      const profit = finalValue-pv;
-      const totalMonths = periods*interval;
-      const growth = finalValue/pv;
-      document.getElementById('cFinal').textContent=money(finalValue);
-      document.getElementById('cProfit').textContent=money(profit);
-      document.getElementById('cGrowth').textContent=compact(growth)+' برابر';
-      document.getElementById('cRateHint').textContent=annual
-        ? 'برای مثال، عدد ۲۴ معادل ۲۴٪ در سال است'
-        : 'برای مثال، عدد ۷ معادل ۷٪ در ماه است';
-      document.getElementById('cDurationHint').textContent='مدت سرمایه‌گذاری: '+fmt.format(totalMonths)+' ماه';
-      const rateLabel = annual ? 'سالانه' : 'ماهانه';
-      document.getElementById('cSubstitution').textContent=
-        'جای‌گذاری: PV = '+money(pv)+' تومان، نرخ سود '+rateLabel+' = '+compact(enteredRate)+'٪، نرخ مؤثر هر دوره = '+compact(periodRate*100)+'٪، تعداد دوره‌ها = '+fmt.format(periods)+'، مدت کل = '+fmt.format(totalMonths)+' ماه؛ ارزش نهایی = '+money(finalValue)+' تومان و سود کسب‌شده = '+money(profit)+' تومان.';
-      return {pv,enteredRate,annual,periods,interval,periodRate,finalValue,profit,totalMonths,growth};
+      if(u==='n'){
+        let best=null,err=Infinity;
+        for(let candidate=1;candidate<=600;candidate++){const diff=Math.abs(paymentFor(p,rFor(rate),candidate)-pay);if(diff<err){err=diff;best=candidate;}}
+        solved=best;n=best; $('months').value=best;actualPayment=pay;
+      }
+      if(u==='interval'){
+        let best=null,err=Infinity;
+        for(let candidate=1;candidate<=12;candidate++){const diff=Math.abs(paymentFor(p,rFor(rate,candidate),n)-pay);if(diff<err){err=diff;best=candidate;}}
+        solved=best;k=best;$('interval').value=best;actualPayment=pay;
+      }
+      const monthly=(type==='annual'?rate/12:rate)/100;
+      const eff=Math.pow(1+monthly,k)-1;
+      if(!Number.isFinite(actualPayment)||actualPayment<=0)return fail('برای این ترکیب از مقادیر، جواب معتبری به دست نیامد.');
+      const total=actualPayment*n,interest=total-p;
+      $('total').textContent=money(total);$('interest').textContent=money(interest);
+      $('paymentLabel').textContent='مبلغ هر قسط، هر '+fmt.format(k)+' ماه';
+      $('rateHint').textContent=type==='annual'?'نرخ اسمی سالانه، درصد':'نرخ ماهانه، درصد';
+      $('durationHint').textContent='مدت بازپرداخت: '+fmt.format(n*k)+' ماه';
+      const names={payment:'مبلغ هر قسط',principal:'مبلغ وام',rate:'نرخ سود',interval:'فاصله اقساط',n:'تعداد اقساط'};
+      status.textContent=u==='n'||u==='interval'?'نزدیک‌ترین مقدار صحیح و مجاز برای «'+names[u]+'» انتخاب شد. مبلغ قسط محاسبه‌شده با مبلغ هدف ممکن است اندکی تفاوت داشته باشد.':'مقدار «'+names[u]+'» محاسبه شد.';
+      $('substitution').textContent='نرخ مؤثر هر دوره: '+compact(eff*100)+'٪، تعداد اقساط: '+n+'، مدت کل: '+n*k+' ماه، مبلغ هر قسط: '+money(actualPayment)+' تومان، مجموع بازپرداخت: '+money(total)+' تومان.';
+      return {p,rate,type,k,n,pay:actualPayment,total,interest};
     }
-    cFields.forEach(el=>el.addEventListener('input',calculateCompound));
-    cFields.forEach(el=>el.addEventListener('change',calculateCompound));
-    document.getElementById('cReset').addEventListener('click',()=>{
-      cPrincipal.value='100,000,000';
-      cRateType.value='monthly';
-      cRate.value=7;
-      cInterval.value=1;
-      cPeriods.value=18;
-      calculateCompound();
+    function compoundValues(){return {p:parseMoney($('cPrincipal')),rate:Number($('cRate').value),type:$('cRateType').value,k:Number($('cInterval').value),n:Number($('cPeriods').value),final:parseMoney($('cFinal'))};}
+    function calculateCompound(){
+      const u=getUnknown('compound'),v=compoundValues(),status=$('compoundStatus');
+      const set=(id,val)=>$(id).value=val==null||!Number.isFinite(val)?'':money(val);
+      const fail=msg=>{status.textContent=msg;status.classList.add('field-hint-error');};
+      status.classList.remove('field-hint-error');
+      let {p,rate,type,k,n,final:fv}=v,solved,result;
+      const positive=x=>Number.isFinite(x)&&x>0;
+      if(u!=='principal'&&!positive(p))return fail('سرمایه اولیه باید بزرگ‌تر از صفر باشد.');
+      if(u!=='rate'&&(!Number.isFinite(rate)||rate<0))return fail('نرخ سود باید صفر یا بیشتر باشد.');
+      if(u!=='interval'&&(!Number.isInteger(k)||k<1||k>12))return fail('فاصله دوره‌ها باید بین ۱ تا ۱۲ ماه باشد.');
+      if(u!=='periods'&&(!Number.isInteger(n)||n<1||n>1200))return fail('تعداد دوره‌ها باید عدد صحیح بین ۱ تا ۱۲۰۰ باشد.');
+      if(u!=='final'&&!positive(fv))return fail('ارزش نهایی هدف باید بزرگ‌تر از صفر باشد.');
+      const rFor=(rv,kv=k)=>periodRate(rv,type,kv);
+      if(u==='final'){result=p*Math.pow(1+rFor(rate),n);solved=result;set('cFinal',result);}
+      if(u==='principal'){const factor=Math.pow(1+rFor(rate),n);solved=fv/factor;p=solved;set('cPrincipal',solved);result=fv;}
+      if(u==='rate'){
+        if(fv<p)return fail('برای محاسبه نرخ سود، ارزش نهایی باید حداقل برابر سرمایه اولیه باشد.');
+        const rm=Math.pow(fv/p,1/(n*k))-1;
+        solved=(type==='annual'?rm*12:rm)*100;
+        if(!Number.isFinite(solved)||solved<0||solved>1000)return fail('نرخ سود محاسبه‌شده خارج از بازه قابل پشتیبانی است.');
+        rate=solved;set('cRate',solved);result=fv;
+      }
+      if(u==='periods'){
+        const r=rFor(rate);
+        if(fv<p)return fail('برای بهره مثبت یا صفر، ارزش نهایی نمی‌تواند کمتر از سرمایه اولیه باشد.');
+        if(r===0){if(fv!==p)return fail('با نرخ سود صفر، ارزش نهایی با سرمایه اولیه برابر است و تعداد دوره‌ها قابل استنتاج نیست.');return fail('با نرخ سود صفر، تعداد دوره‌ها از ارزش نهایی قابل محاسبه نیست.');}
+        solved=Math.log(fv/p)/Math.log(1+r);
+        const nearest=Math.max(1,Math.min(1200,Math.round(solved)));n=nearest;$('cPeriods').value=nearest;result=fv;
+      }
+      if(u==='interval'){
+        let best=null,err=Infinity;
+        for(let candidate=1;candidate<=12;candidate++){const candidateFinal=p*Math.pow(1+rFor(rate,candidate),n);const diff=Math.abs(candidateFinal-fv);if(diff<err){err=diff;best=candidate;}}
+        solved=best;k=best;$('cInterval').value=best;result=fv;
+      }
+      if(u==='final')result=solved;
+      if(!Number.isFinite(result)||result<=0)return fail('برای این ترکیب از مقادیر، جواب معتبری به دست نیامد.');
+      const profit=result-p,growth=result/p;
+      $('cProfit').textContent=money(profit);$('cGrowth').textContent=compact(growth)+' برابر';
+      $('cRateHint').textContent=type==='annual'?'نرخ اسمی سالانه، درصد':'نرخ ماهانه، درصد';
+      $('cDurationHint').textContent='مدت سرمایه‌گذاری: '+fmt.format(n*k)+' ماه';
+      const names={final:'ارزش نهایی سرمایه',principal:'سرمایه اولیه',rate:'نرخ سود',interval:'فاصله دوره‌ها',periods:'تعداد دوره‌ها'};
+      status.textContent=u==='periods'||u==='interval'?'نزدیک‌ترین مقدار صحیح و مجاز برای «'+names[u]+'» انتخاب شد.':'مقدار «'+names[u]+'» محاسبه شد.';
+      $('cSubstitution').textContent='نرخ مؤثر هر دوره: '+compact(rFor(rate)*100)+'٪، تعداد دوره‌ها: '+n+'، مدت کل: '+n*k+' ماه، ارزش نهایی: '+money(result)+' تومان، سود کسب‌شده: '+money(profit)+' تومان.';
+      return {p,rate,type,k,n,final:result,profit,growth};
+    }
+    // Calculated fields are locked; all other numeric fields remain editable.
+    function syncLocks(group){
+      const unknown=getUnknown(group);
+      const ids=group==='loan'?{principal:'principal',rate:'rate',interval:'interval',n:'months',payment:'payment'}:{principal:'cPrincipal',rate:'cRate',interval:'cInterval',periods:'cPeriods',final:'cFinal'};
+      Object.entries(ids).forEach(([key,id])=>{const el=$(id);el.disabled=key===unknown;});
+    }
+    function runLoan(){syncLocks('loan');return calculateLoan();}
+    function runCompound(){syncLocks('compound');return calculateCompound();}
+    document.querySelectorAll('#loanPanel input:not([type=checkbox]),#loanPanel select').forEach(el=>{el.addEventListener('input',runLoan);el.addEventListener('change',runLoan);});
+    document.querySelectorAll('#compoundPanel input:not([type=checkbox]),#compoundPanel select').forEach(el=>{el.addEventListener('input',runCompound);el.addEventListener('change',runCompound);});
+    // Override checkbox listeners with lock-aware recalculation.
+    document.querySelectorAll('[data-unknown]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.dataset.unknown==='loan')runLoan();else runCompound();}));
+    $('reset').addEventListener('click',()=>{
+      $('principal').value='220,000,000';$('rateType').value='monthly';$('rate').value=7;$('interval').value=1;$('months').value=18;
+      setUnknown('loan','payment');runLoan();
     });
-    document.getElementById('cCopy').addEventListener('click',async()=>{
-      const v=calculateCompound(); if(!v)return;
-      const rateLabel=v.annual?'سالانه':'ماهانه';
-      const s='سرمایه اولیه: '+money(v.pv)+' تومان\\nنرخ سود '+rateLabel+': '+compact(v.enteredRate)+'٪\\nفاصله دوره‌ها: هر '+v.interval+' ماه\\nتعداد دوره‌ها: '+v.periods+'\\nمدت سرمایه‌گذاری: '+v.totalMonths+' ماه\\nارزش نهایی سرمایه: '+money(v.finalValue)+' تومان\\nسود کسب‌شده: '+money(v.profit)+' تومان\\nضریب رشد: '+compact(v.growth)+' برابر';
-      const btn=document.getElementById('cCopy');
-      try{await navigator.clipboard.writeText(s);btn.textContent='کپی شد';}
-      catch(e){btn.textContent='کپی در این مرورگر پشتیبانی نمی‌شود';}
-      setTimeout(()=>btn.textContent='کپی نتایج',1800);
+    $('cReset').addEventListener('click',()=>{
+      $('cPrincipal').value='100,000,000';$('cRateType').value='monthly';$('cRate').value=7;$('cInterval').value=1;$('cPeriods').value=18;
+      setUnknown('compound','final');runCompound();
     });
-    calculateCompound();
+    async function copyText(text,button,label){try{await navigator.clipboard.writeText(text);button.textContent='کپی شد';}catch(e){button.textContent='کپی پشتیبانی نمی‌شود';}setTimeout(()=>button.textContent=label,1800);}
+    $('copy').addEventListener('click',()=>{const v=runLoan();if(v)copyText('مبلغ وام: '+money(v.p)+' تومان\\nنرخ سود: '+v.rate+'٪\\nتعداد اقساط: '+v.n+'\\nفاصله اقساط: '+v.k+' ماه\\nمبلغ هر قسط: '+money(v.pay)+' تومان\\nمجموع بازپرداخت: '+money(v.total)+' تومان\\nمجموع سود: '+money(v.interest)+' تومان',$('copy'),'کپی نتایج');});
+    $('cCopy').addEventListener('click',()=>{const v=runCompound();if(v)copyText('سرمایه اولیه: '+money(v.p)+' تومان\\nنرخ سود: '+v.rate+'٪\\nتعداد دوره‌ها: '+v.n+'\\nفاصله دوره‌ها: '+v.k+' ماه\\nارزش نهایی: '+money(v.final)+' تومان\\nسود کسب‌شده: '+money(v.profit)+' تومان',$('cCopy'),'کپی نتایج');});
+    runLoan();runCompound();
   </script>
 </body>
 </html>
