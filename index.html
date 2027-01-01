@@ -203,11 +203,13 @@
     const fmt = new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0});
     const money = v => fmt.format(Math.round(v));
     const compact = v => new Intl.NumberFormat('en-US',{maximumFractionDigits:5}).format(v);
-    const parseMoney = field => Number(field.value.replace(/,/g,'').replace(/[^0-9.]/g,''));
+    const latinDigits = value => String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const parseMoney = field => Number(latinDigits(field.value).replace(/,/g,'').replace(/[^0-9.]/g,''));
     const formatMoneyField = field => {
-      const raw=field.value.replace(/,/g,'').replace(/[^0-9]/g,'');
+      const raw=latinDigits(field.value).replace(/,/g,'').replace(/[^0-9]/g,'');
       field.value=raw?new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(raw)):'';
     };
+    const editableNumber = value => new Intl.NumberFormat('en-US',{maximumFractionDigits:6}).format(value);
     document.querySelectorAll('.money-field').forEach(field=>{
       field.addEventListener('focus',()=>{if(!field.disabled)field.value=field.value.replace(/,/g,'');});
       field.addEventListener('blur',()=>{if(!field.disabled)formatMoneyField(field);});
@@ -244,7 +246,7 @@
     }
     function calculateLoan(){
       const u=getUnknown('loan'),v=loanValues(),status=$('loanStatus');
-      const set=(id,val)=>$(id).value=val==null||!Number.isFinite(val)?'':money(val);
+      const set=(id,val)=>$(id).value=val==null||!Number.isFinite(val)?'':editableNumber(val);
       const fail=msg=>{status.textContent=msg;status.classList.add('field-hint-error');};
       status.classList.remove('field-hint-error');
       let {p,rate,type,k,n,pay}=v, solved,actualPayment;
@@ -261,7 +263,7 @@
         const f=rv=>paymentFor(p,rFor(rv),n);
         solved=bisect(f,pay,0,1000);
         if(solved===null)return fail('با این مبلغ قسط، مبلغ وام، تعداد اقساط و فاصله پرداخت‌ها، نرخ سود معتبری در بازه صفر تا ۱۰۰۰ درصد پیدا نشد.');
-        rate=solved;set('rate',solved);actualPayment=pay;
+        rate=solved;$('rate').value=editableNumber(solved);actualPayment=pay;
       }
       if(u==='n'){
         let best=null,err=Infinity;
@@ -307,7 +309,7 @@
         const rm=Math.pow(fv/p,1/(n*k))-1;
         solved=(type==='annual'?rm*12:rm)*100;
         if(!Number.isFinite(solved)||solved<0||solved>1000)return fail('نرخ سود محاسبه‌شده خارج از بازه قابل پشتیبانی است.');
-        rate=solved;set('cRate',solved);result=fv;
+        rate=solved;$('cRate').value=editableNumber(solved);result=fv;
       }
       if(u==='periods'){
         const r=rFor(rate);
